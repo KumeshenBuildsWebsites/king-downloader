@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>King Downloader</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#020617;color:#fff;text-align:center}
+.top{background:linear-gradient(90deg,#7c3aed,#0ea5e9,#f97316);padding:22px}
+h1{margin:0;font-size:32px}.box{max-width:650px;margin:auto;padding:22px}
+input{width:100%;padding:17px;border-radius:16px;border:3px solid #facc15;font-size:16px}
+button{width:100%;padding:17px;margin-top:14px;border:0;border-radius:16px;background:linear-gradient(90deg,#22c55e,#0ea5e9);color:#fff;font-size:19px;font-weight:900;cursor:pointer}
+#result{margin-top:22px;background:#111827;border:2px solid #334155;border-radius:20px;padding:18px;display:none}
+img{width:100%;border-radius:14px}
+a.download{display:block;margin-top:14px;padding:17px;border-radius:16px;background:#facc15;color:#000;font-weight:900;text-decoration:none;font-size:19px}
+small{color:#cbd5e1}
+</style>
+</head>
+<body>
+<div class="top"><h1>👑 KING DOWNLOADER</h1><p>Paste link • Download • No ads</p></div>
+
+<div class="box">
+<input id="url" placeholder="Paste your video link here...">
+<button onclick="getVideo()">🔍 GET VIDEO</button>
+
+<div id="result">
+<img id="thumb">
+<h3 id="title"></h3>
+<p id="info"></p>
+<a id="downloadBtn" class="download" href="#">⬇️ DOWNLOAD VIDEO</a>
+<a id="audioBtn" class="download" href="#" style="background:#38bdf8">🎵 DOWNLOAD AUDIO MP3</a>
+</div>
+
+<p><small>Only download videos you own or have permission to download.</small></p>
+</div>
+
+<script>
+const API = "http://localhost:5000"; // change this when you host the backend
+
+async function getVideo(){
+  const url = document.getElementById('url').value.trim();
+  if(!url) return alert("Paste a link first bro");
+
+  document.getElementById('result').style.display = "block";
+  document.getElementById('title').textContent = "Loading...";
+
+  try{
+    const res = await fetch(API + "/info?url=" + encodeURIComponent(url));
+    const data = await res.json();
+    if(data.error) throw new Error(data.error);
+
+    document.getElementById('thumb').src = data.thumbnail || "";
+    document.getElementById('title').textContent = data.title;
+    document.getElementById('info').textContent = data.uploader + " • " + data.duration;
+    document.getElementById('downloadBtn').href = API + "/download?url=" + encodeURIComponent(url) + "&type=video";
+    document.getElementById('audioBtn').href = API + "/download?url=" + encodeURIComponent(url) + "&type=audio";
+  }catch(e){
+    document.getElementById('title').textContent = "Could not load that link";
+    document.getElementById('info').textContent = e.message;
+  }
+}
+</script>
+</body>
+</html>
